@@ -78,7 +78,7 @@ The Build workflow tests and builds every push to `main`. To publish a release, 
 
 ## Setting up on the Karoo
 
-1. Install the APK. The easiest way: on your phone, open the APK in [`apk/`](apk/) (or the latest [release](https://github.com/hdbonnett/karoo-intervals-data/releases/latest), once there is one), tap **Raw** / the download link, and share it to the Hammerhead Companion app, then tap **Install** on the Karoo. (Or use adb.)
+1. Install the APK from the [latest release](https://github.com/hdbonnett/karoo-intervals-data/releases/latest). The easiest way: on your phone, open that page, long-press the `.apk` under **Assets** and share the link to the Hammerhead Companion app (or download the file and share it), then tap **Install** on the Karoo. (Or use adb.)
 2. Open **Intervals Data** on the Karoo and enter your Intervals athlete id and API key (Intervals › Settings › Developer). To avoid typing the key on the Karoo, with adb connected:
 
    ```
