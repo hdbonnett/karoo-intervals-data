@@ -1,11 +1,13 @@
 name: Release
 
-# Push a tag such as v0.1.5, or create a release with a new v-tag on github.com,
+# Publish a release on github.com (with a tag such as v0.1.5), or push such a tag,
 # to build the APK and attach it to that GitHub Release.
 # The release asset link can be shared to the Hammerhead Companion app to install on the Karoo.
 on:
   push:
     tags: ["v*"]
+  release:
+    types: [published]
 
 permissions:
   contents: write # create the release
