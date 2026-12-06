@@ -49,6 +49,20 @@ class IntervalsDtoTest {
     }
 
     @Test
+    fun `planned workout step labels from workout_doc`() {
+        val body = """
+            [{"id":164881382,"start_date_local":"2026-12-09T00:00:00","category":"WORKOUT",
+              "name":"Race plan - lap by lap (D grade Teardrop)","moving_time":2040,"icu_training_load":42,
+              "workout_doc":{"duration":2040,"steps":[
+                {"text":"Press lap L1 NEUTRAL","duration":150,"power":{"start":45,"end":55,"units":"%ftp"}},
+                {"text":"Press lap L8 PULL AT FRONT","duration":115,"power":{"start":105,"end":115,"units":"%ftp"}}
+              ]}}]
+        """.trimIndent()
+        val w = IntervalsApi.json.decodeFromString<List<EventDto>>(body).single().toCore()!!
+        assertEquals(listOf("Press lap L1 NEUTRAL", "Press lap L8 PULL AT FRONT"), w.stepLabels)
+    }
+
+    @Test
     fun `wellness rows`() {
         val rows = IntervalsApi.json.decodeFromString<List<WellnessDto>>(
             """[{"id":"2026-11-04","ctl":41.26,"atl":46.34},{"id":"2026-11-03"}]""",

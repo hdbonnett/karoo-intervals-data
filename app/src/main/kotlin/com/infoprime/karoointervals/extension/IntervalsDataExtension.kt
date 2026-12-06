@@ -1,6 +1,7 @@
 package com.infoprime.karoointervals.extension
 
 import android.util.Log
+import com.infoprime.karoointervals.core.KarooWorkout
 import com.infoprime.karoointervals.core.LiveRide
 import com.infoprime.karoointervals.data.Engine
 import com.infoprime.karoointervals.data.TAG
@@ -99,24 +100,34 @@ class IntervalsDataExtension : KarooExtension(EXTENSION_ID, "1") {
     }
 
     /**
-     * Karoo publishes "workout time remaining" only while a workout is loaded and running.
-     * Time values from Karoo are in milliseconds.
+     * Karoo publishes "workout time remaining" and "interval number" only while a workout is
+     * loaded and running. Time values from Karoo are in milliseconds.
      */
     private suspend fun trackWorkout() {
-        karooSystem.streamDataFlow(DataType.Type.WORKOUT_REMAINING_TOTAL_DURATION).collect { state ->
-            val values = (state as? StreamState.Streaming)?.dataPoint?.values
-            val remainingMs = values?.get(DataType.Field.WORKOUT_REMAINING_TIME)
-            if (values == null || remainingMs == null) {
-                if (Engine.karooWorkoutLengthSecs.value != null) Log.i(TAG, "Workout ended ($state)")
-                Engine.karooWorkoutLengthSecs.value = null
+        combine(
+            karooSystem.streamDataFlow(DataType.Type.WORKOUT_REMAINING_TOTAL_DURATION).onStart { emit(StreamState.Idle) },
+            karooSystem.streamDataFlow(DataType.Type.WORKOUT_INTERVAL_COUNT).onStart { emit(StreamState.Idle) },
+        ) { remaining, interval ->
+            val r = (remaining as? StreamState.Streaming)?.dataPoint?.values.orEmpty()
+            val i = (interval as? StreamState.Streaming)?.dataPoint?.values.orEmpty()
+            Triple(
+                r[DataType.Field.WORKOUT_REMAINING_TIME]?.div(1000.0),
+                i[DataType.Field.WORKOUT_CURRENT_STEP]?.toInt(),
+                i[DataType.Field.WORKOUT_STEP_COUNT]?.toInt()?.takeIf { it > 0 },
+            )
+        }.collect { (remainingSecs, step, count) ->
+            val previous = Engine.karooWorkout.value
+            if (remainingSecs == null && count == null) {
+                if (previous != null) Log.i(TAG, "Workout ended")
+                Engine.karooWorkout.value = null
                 return@collect
             }
-            val remainingSecs = remainingMs / 1000.0
-            val previous = Engine.karooWorkoutLengthSecs.value
-            if (previous == null) {
-                Log.i(TAG, "Workout running: remaining ${remainingSecs}s, state ${values[DataType.Field.WORKOUT_STATE]}")
-            }
-            Engine.karooWorkoutLengthSecs.value = maxOf(previous ?: 0.0, remainingSecs)
+            if (previous == null) Log.i(TAG, "Workout running: remaining ${remainingSecs}s, step $step of $count")
+            val next = (previous ?: KarooWorkout())
+                .copy(lengthSecs = maxOf(previous?.lengthSecs ?: 0.0, remainingSecs ?: 0.0))
+                .withStep(step, count)
+            if (next.currentStep != previous?.currentStep) Log.i(TAG, "Workout step ${next.currentStep} of ${next.stepCount}")
+            Engine.karooWorkout.value = next
         }
     }
 

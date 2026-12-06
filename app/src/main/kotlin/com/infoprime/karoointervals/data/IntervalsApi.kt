@@ -4,9 +4,11 @@ import android.util.Base64
 import com.infoprime.karoointervals.core.CompletedActivity
 import com.infoprime.karoointervals.core.Intensity
 import com.infoprime.karoointervals.core.PlannedWorkout
+import com.infoprime.karoointervals.core.WorkoutSteps
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import java.time.Instant
 import java.time.LocalDate
 
@@ -117,6 +119,7 @@ data class EventDto(
     @SerialName("moving_time") val movingTime: Int? = null,
     @SerialName("icu_training_load") val load: Double? = null,
     @SerialName("icu_intensity") val intensity: Double? = null,
+    @SerialName("workout_doc") val workoutDoc: JsonObject? = null,
 ) {
     fun toCore(): PlannedWorkout? {
         val date = startDateLocal?.take(10) ?: return null
@@ -127,6 +130,7 @@ data class EventDto(
             movingSecs = movingTime ?: 0,
             load = load ?: 0.0,
             intensityPct = Intensity.normalisePct(intensity),
+            stepLabels = WorkoutSteps.labels(workoutDoc),
         )
     }
 }

@@ -19,6 +19,7 @@ All fields appear in the **Intervals Data** group in the Karoo page editor.
 | Week time projected, Week load projected | Done so far + planned workouts still to come (the totals the Intervals week card shows) |
 | Week distance | Completed + this ride, in km or mi following the Karoo's unit setting |
 | Workout target load | Planned load of the workout running on the Karoo, from today's plan in Intervals; N/A when no workout is running or nothing is planned today |
+| Workout step | Label of the current workout step from the matched Intervals workout, with a leading "Press lap" removed (e.g. "L8 PULL AT FRONT"); "Step n" for a step without a label; N/A when no workout is running |
 | Week summary | Graphical field modelled on the Intervals week card: fitness/fatigue/form/CIL (now and end of week) and time and load bars. Dark fill = done so far, light fill = projected, both against the week's plan. Small slots show only the bars |
 
 ## How the values are calculated
@@ -42,7 +43,7 @@ After the ride, the live values are kept until the activity appears in Intervals
 
 ### Assumptions still to confirm against real rides
 
-- **Workout target load**: Karoo reports that a workout is running and its time remaining, but not which workout. The field uses today's planned workout that hasn't been done; with several, the one whose duration is closest to the Karoo workout's length. A workout loaded from somewhere other than Intervals still shows today's planned load.
+- **Workout target load and Workout step**: Karoo reports that a workout is running, its time remaining, and the current step number and step count, but not which workout it is or the step names. The fields use today's planned workout that hasn't been done; with several, the one with the same number of steps as the Karoo workout (repeats expanded), then the one whose duration is closest. Step numbers are taken as 1-based (as Karoo displays them) until Karoo reports a step 0. A workout loaded from somewhere other than Intervals still shows today's planned load.
 
 - **CIL on days with two or more sessions**: Intervals doesn't document how it combines them; this uses a duration-weighted average (`Intensity.dailyCombined`).
 - **Planned workouts on past days that were never ridden** are left out of the week totals.

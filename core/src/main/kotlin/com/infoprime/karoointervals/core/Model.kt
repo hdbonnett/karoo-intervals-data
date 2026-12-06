@@ -32,6 +32,8 @@ data class PlannedWorkout(
     val movingSecs: Int = 0,
     val load: Double = 0.0,
     val intensityPct: Double? = null,
+    /** Step texts in play order (repeats expanded); see [WorkoutSteps.labels]. */
+    val stepLabels: List<String> = emptyList(),
 )
 
 /**

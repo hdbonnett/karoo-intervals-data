@@ -166,9 +166,13 @@ class MainActivity : Activity() {
             )
         }
         appendLine(
-            "Karoo workout: " + (Engine.karooWorkoutLengthSecs.value?.let { len ->
-                "running" + (Engine.activeWorkout.value?.let { w -> ", matched '${w.name}' load ${w.load.roundToInt()}" }
-                    ?: ", no plan today") + if (len > 0) " (${Format.duration(len)})" else ""
+            "Karoo workout: " + (Engine.karooWorkout.value?.let { kw ->
+                "running, step ${kw.currentStep ?: "?"} of ${kw.stepCount ?: "?"}" +
+                    (if (kw.lengthSecs > 0) " (${Format.duration(kw.lengthSecs)})" else "") +
+                    (Engine.activeWorkout.value?.let { w ->
+                        ", matched '${w.name}' (${w.stepLabels.size} steps) load ${w.load.roundToInt()}"
+                    } ?: ", no plan today") +
+                    (Engine.stepLabel.value?.let { "\n  Step label: $it" } ?: "")
             } ?: "none"),
         )
         p?.let { append(projectionText(it)) }

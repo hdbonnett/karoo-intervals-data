@@ -61,12 +61,13 @@ class ProjectionField(
 open class TextValueField(
     extension: String,
     typeId: String,
+    private val layout: Int = R.layout.field_text_value,
     private val textFlow: () -> Flow<String>,
 ) : DataTypeImpl(extension, typeId) {
 
     /** Text from the current [Projection]. */
     constructor(extension: String, typeId: String, text: (Projection, imperial: Boolean) -> String) :
-        this(extension, typeId, {
+        this(extension, typeId, R.layout.field_text_value, {
             Engine.projection.combine(Engine.imperialUnits) { p, imperial -> p?.let { text(it, imperial) } ?: "–" }
         })
 
@@ -81,7 +82,7 @@ open class TextValueField(
             textFlow()
                 .distinctUntilChanged()
                 .collect { value ->
-                    val views = RemoteViews(context.packageName, R.layout.field_text_value)
+                    val views = RemoteViews(context.packageName, layout)
                     views.setTextViewText(R.id.value, value)
                     views.setInt(R.id.value, "setGravity", gravity)
                     emitter.updateView(views)
@@ -119,6 +120,10 @@ object DataFields {
         // Planned load of the workout running on the Karoo, from the Intervals calendar.
         TextValueField(extension, "workout-target-load") {
             Engine.activeWorkout.map { w -> w?.load?.takeIf { it > 0 }?.let { Math.round(it).toString() } ?: "N/A" }
+        },
+        // Label of the current workout step from Intervals, without "Press lap" (e.g. "L8 PULL AT FRONT").
+        TextValueField(extension, "workout-step", R.layout.field_text_label) {
+            Engine.stepLabel.map { it ?: "N/A" }
         },
         WeekSummaryField(extension),
     )

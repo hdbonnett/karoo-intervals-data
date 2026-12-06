@@ -3,7 +3,9 @@ package com.infoprime.karoointervals.data
 import android.content.Context
 import android.util.Log
 import com.infoprime.karoointervals.core.Baseline
+import com.infoprime.karoointervals.core.KarooWorkout
 import com.infoprime.karoointervals.core.LiveRide
+import com.infoprime.karoointervals.core.StepLabel
 import com.infoprime.karoointervals.core.PlannedWorkout
 import com.infoprime.karoointervals.core.WorkoutMatch
 import com.infoprime.karoointervals.core.Projection
@@ -39,11 +41,8 @@ object Engine {
     /** From the Karoo user profile: show distances in miles. */
     val imperialUnits = MutableStateFlow(false)
 
-    /**
-     * Length of the workout running on the Karoo (longest "time remaining" seen), or null when
-     * no workout is running. Zero means running but its length isn't known yet.
-     */
-    val karooWorkoutLengthSecs = MutableStateFlow<Double?>(null)
+    /** The workout running on the Karoo (length, step number, step count), or null when none is running. */
+    val karooWorkout = MutableStateFlow<KarooWorkout?>(null)
 
     /** Set by the extension service while it is connected to Karoo OS. */
     @Volatile
@@ -54,8 +53,13 @@ object Engine {
     }.stateIn(scope, SharingStarted.Eagerly, null)
 
     /** The Intervals planned workout matching the workout running on the Karoo; null when none is running. */
-    val activeWorkout: StateFlow<PlannedWorkout?> = combine(baseline, karooWorkoutLengthSecs) { b, length ->
-        if (b == null || length == null) null else WorkoutMatch.plannedFor(b, length.takeIf { it > 0 })
+    val activeWorkout: StateFlow<PlannedWorkout?> = combine(baseline, karooWorkout) { b, w ->
+        if (b == null || w == null) null else WorkoutMatch.plannedFor(b, w.lengthSecs.takeIf { it > 0 }, w.stepCount)
+    }.stateIn(scope, SharingStarted.Eagerly, null)
+
+    /** Label of the current workout step, from the matched Intervals workout; null when no workout is running. */
+    val stepLabel: StateFlow<String?> = combine(karooWorkout, activeWorkout) { w, planned ->
+        StepLabel.forField(w, planned)
     }.stateIn(scope, SharingStarted.Eagerly, null)
 
     data class Status(

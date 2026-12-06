@@ -102,6 +102,12 @@
         graphical="true"
         icon="@drawable/ic_extension" />
     <DataType
+        typeId="workout-step"
+        displayName="@string/workout_step_name"
+        description="@string/workout_step_desc"
+        graphical="true"
+        icon="@drawable/ic_extension" />
+    <DataType
         typeId="week-summary"
         displayName="@string/week_summary_name"
         description="@string/week_summary_desc"
