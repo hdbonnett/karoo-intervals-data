@@ -86,4 +86,17 @@ object StepLabel {
         val labels = planned?.stepLabels.orEmpty()
         return WorkoutSteps.cleanLabel(labels.getOrNull(index)) ?: "Step ${index + 1}"
     }
+
+    /**
+     * Text for the "Next workout step" field: the following step's label, "Step n" if it has none,
+     * "Last step" when the current step is the last, or null when no workout is running.
+     */
+    fun nextForField(workout: KarooWorkout?, planned: PlannedWorkout?): String? {
+        workout ?: return null
+        val next = (workout.stepIndex ?: return null) + 1
+        val count = planned?.stepLabels?.size?.takeIf { it > 0 } ?: workout.stepCount
+        if (count != null && next >= count) return "Last step"
+        val labels = planned?.stepLabels.orEmpty()
+        return WorkoutSteps.cleanLabel(labels.getOrNull(next)) ?: "Step ${next + 1}"
+    }
 }

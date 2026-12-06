@@ -32,6 +32,8 @@
     <string name="week_summary_desc">Intervals week card: fitness, fatigue, form, CIL and progress against the plan</string>
     <string name="workout_step_name">Workout step</string>
     <string name="workout_step_desc">Label of the current workout step from Intervals, without \"Press lap\" (e.g. L8 PULL AT FRONT). N/A when no workout is running</string>
+    <string name="workout_next_step_name">Next workout step</string>
+    <string name="workout_next_step_desc">Label of the next workout step from Intervals, without \"Press lap\". Shows Last step on the final step, N/A when no workout is running</string>
     <string name="workout_target_load_name">Workout target load</string>
     <string name="workout_target_load_desc">Planned load of the workout you are doing, from today\'s plan in Intervals. N/A when no workout is running</string>
     <string name="week_time_projected_name">Week time projected</string>

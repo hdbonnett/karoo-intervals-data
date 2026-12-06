@@ -78,6 +78,18 @@ class WorkoutStepsTest {
     }
 
     @Test
+    fun `next step shows the following label, then Last step`() {
+        val planned = PlannedWorkout(1, "2026-12-09", "Race plan", 34 * 60, 42.0, 86.0, WorkoutSteps.labels(racePlan))
+        assertEquals("L8 PULL AT FRONT", StepLabel.nextForField(KarooWorkout().withStep(2, 4), planned))
+        assertEquals("COOL DOWN", StepLabel.nextForField(KarooWorkout().withStep(3, 4), planned))
+        assertEquals("Last step", StepLabel.nextForField(KarooWorkout().withStep(4, 4), planned))
+        // No Intervals plan matched: numbered from Karoo's step count.
+        assertEquals("Step 3", StepLabel.nextForField(KarooWorkout().withStep(2, 4), null))
+        assertEquals("Last step", StepLabel.nextForField(KarooWorkout().withStep(4, 4), null))
+        assertNull(StepLabel.nextForField(null, planned))
+    }
+
+    @Test
     fun `step count picks the race plan over similar-length rides on the same day`() {
         val raceDay = Baseline(
             fetchedAtEpochMs = 0, today = "2026-12-09", weekStart = "2026-12-07",

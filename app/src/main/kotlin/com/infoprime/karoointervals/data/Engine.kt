@@ -62,6 +62,11 @@ object Engine {
         StepLabel.forField(w, planned)
     }.stateIn(scope, SharingStarted.Eagerly, null)
 
+    /** Label of the next workout step; null when no workout is running. */
+    val nextStepLabel: StateFlow<String?> = combine(karooWorkout, activeWorkout) { w, planned ->
+        StepLabel.nextForField(w, planned)
+    }.stateIn(scope, SharingStarted.Eagerly, null)
+
     data class Status(
         val lastSuccessEpochMs: Long? = null,
         val lastError: String? = null,

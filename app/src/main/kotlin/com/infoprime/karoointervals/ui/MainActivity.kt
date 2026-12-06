@@ -172,7 +172,8 @@ class MainActivity : Activity() {
                     (Engine.activeWorkout.value?.let { w ->
                         ", matched '${w.name}' (${w.stepLabels.size} steps) load ${w.load.roundToInt()}"
                     } ?: ", no plan today") +
-                    (Engine.stepLabel.value?.let { "\n  Step label: $it" } ?: "")
+                    (Engine.stepLabel.value?.let { "\n  Step label: $it" } ?: "") +
+                    (Engine.nextStepLabel.value?.let { "\n  Next step: $it" } ?: "")
             } ?: "none"),
         )
         p?.let { append(projectionText(it)) }

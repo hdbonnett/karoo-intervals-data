@@ -125,6 +125,9 @@ object DataFields {
         TextValueField(extension, "workout-step", R.layout.field_text_label) {
             Engine.stepLabel.map { it ?: "N/A" }
         },
+        TextValueField(extension, "workout-next-step", R.layout.field_text_label) {
+            Engine.nextStepLabel.map { it ?: "N/A" }
+        },
         WeekSummaryField(extension),
     )
 }
